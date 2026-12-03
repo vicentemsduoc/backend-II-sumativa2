@@ -6,6 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.media.Content;
 
 @RestController
 @RequestMapping("/api/productos")
@@ -14,45 +19,83 @@ public class ProductoController {
     @Autowired
     private ProductoService productoService;
 
+    @Operation(summary = "Agregar un nuevo producto", description = "Crea un producto en el inventario de la clínica")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Producto agregado correctamente"),
+            @ApiResponse(responseCode = "400", description = "Datos inválidos")
+    })
     @PostMapping
     public ResponseEntity<Producto> agregarProducto(@RequestBody Producto producto) {
         Producto nuevoProducto = productoService.agregarProducto(producto);
         return ResponseEntity.ok(nuevoProducto);
     }
 
+    @Operation(summary = "Obtener un producto por ID", description = "Retorna los detalles de un producto específico")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Producto encontrado"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado", content = @Content)
+    })
     @GetMapping("/{id}")
-    public ResponseEntity<Producto> obtenerProductoPorId(@PathVariable Long id) {
+    public ResponseEntity<Producto> obtenerProductoPorId(
+            @Parameter(description = "ID del producto") @PathVariable Long id) {
         return productoService.obtenerProductoPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @Operation(summary = "Actualizar un producto", description = "Actualiza los datos de un producto existente")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Producto actualizado correctamente"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado", content = @Content)
+    })
     @PutMapping("/{id}")
-    public ResponseEntity<Producto> actualizarProducto(@PathVariable Long id, @RequestBody Producto producto) {
+    public ResponseEntity<Producto> actualizarProducto(
+            @Parameter(description = "ID del producto") @PathVariable Long id,
+            @RequestBody Producto producto) {
         Producto productoActualizado = productoService.actualizarProducto(id, producto);
         return ResponseEntity.ok(productoActualizado);
     }
 
+    @Operation(summary = "Eliminar un producto", description = "Elimina un producto del inventario")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Producto eliminado correctamente"),
+            @ApiResponse(responseCode = "404", description = "Producto no encontrado", content = @Content)
+    })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarProducto(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminarProducto(
+            @Parameter(description = "ID del producto a eliminar") @PathVariable Long id) {
         productoService.eliminarProducto(id);
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Listar todos los productos", description = "Retorna el listado completo de productos")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Listado obtenido correctamente")
+    })
     @GetMapping
     public ResponseEntity<List<Producto>> listarProductos() {
         List<Producto> productos = productoService.listarProductos();
         return ResponseEntity.ok(productos);
     }
 
+    @Operation(summary = "Listar productos por categoría", description = "Retorna los productos filtrados por categoría")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Listado obtenido correctamente")
+    })
     @GetMapping("/categoria")
-    public ResponseEntity<List<Producto>> listarProductosPorCategoria(@RequestParam String categoria) {
+    public ResponseEntity<List<Producto>> listarProductosPorCategoria(
+            @Parameter(description = "Categoría del producto") @RequestParam String categoria) {
         List<Producto> productos = productoService.listarProductosPorCategoria(categoria);
         return ResponseEntity.ok(productos);
     }
 
+    @Operation(summary = "Listar productos con stock bajo", description = "Retorna los productos cuyo stock es menor o igual a la cantidad indicada")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Listado obtenido correctamente")
+    })
     @GetMapping("/stock-bajo")
-    public ResponseEntity<List<Producto>> listarProductosConStockBajo(@RequestParam Integer cantidad) {
+    public ResponseEntity<List<Producto>> listarProductosConStockBajo(
+            @Parameter(description = "Cantidad máxima de stock") @RequestParam Integer cantidad) {
         List<Producto> productos = productoService.listarProductosConStockBajo(cantidad);
         return ResponseEntity.ok(productos);
     }
