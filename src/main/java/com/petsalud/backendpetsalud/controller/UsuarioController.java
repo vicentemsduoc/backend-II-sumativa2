@@ -36,6 +36,18 @@ public class UsuarioController {
                     EntityModel<Usuario> recurso = EntityModel.of(usuario);
                     recurso.add(linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(id)).withSelfRel());
                     recurso.add(linkTo(methodOn(UsuarioController.class).listarUsuarios()).withRel("lista-usuarios"));
+
+                    recurso.add(linkTo(methodOn(MascotaController.class).listarMascotasPorPropietario(id))
+                            .withRel("mascotas"));
+                    recurso.add(linkTo(methodOn(CitaController.class).listarCitasPorVeterinario(id))
+                            .withRel("citas-como-veterinario"));
+                    recurso.add(linkTo(methodOn(NotificacionController.class).listarNotificacionesPorUsuario(id))
+                            .withRel("notificaciones"));
+                    recurso.add(linkTo(methodOn(RecompensaController.class).listarRecompensasPorUsuario(id))
+                            .withRel("recompensas"));
+                    recurso.add(linkTo(methodOn(VentaController.class).listarVentasPorUsuario(id))
+                            .withRel("ventas"));
+
                     return ResponseEntity.ok(recurso);
                 })
                 .orElse(ResponseEntity.notFound().build());

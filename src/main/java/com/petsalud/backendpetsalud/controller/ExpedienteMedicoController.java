@@ -40,11 +40,20 @@ public class ExpedienteMedicoController {
                     EntityModel<ExpedienteMedico> recurso = EntityModel.of(registro);
                     recurso.add(
                             linkTo(methodOn(ExpedienteMedicoController.class).obtenerRegistroPorId(id)).withSelfRel());
+
                     if (registro.getMascota() != null) {
+                        recurso.add(linkTo(methodOn(MascotaController.class)
+                                .obtenerMascotaPorId(registro.getMascota().getId())).withRel("mascota"));
                         recurso.add(linkTo(methodOn(ExpedienteMedicoController.class)
                                 .listarRegistrosPorMascota(registro.getMascota().getId()))
                                 .withRel("registros-de-la-mascota"));
                     }
+
+                    if (registro.getVeterinario() != null) {
+                        recurso.add(linkTo(methodOn(UsuarioController.class)
+                                .obtenerUsuarioPorId(registro.getVeterinario().getId())).withRel("veterinario"));
+                    }
+
                     return ResponseEntity.ok(recurso);
                 })
                 .orElse(ResponseEntity.notFound().build());

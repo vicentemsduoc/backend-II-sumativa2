@@ -20,7 +20,8 @@ public class RecompensaController {
     private RecompensaService recompensaService;
 
     @PostMapping("/usuario/{usuarioId}")
-    public ResponseEntity<EntityModel<Recompensa>> agregarRecompensa(@PathVariable Long usuarioId,
+    public ResponseEntity<EntityModel<Recompensa>> agregarRecompensa(
+            @PathVariable Long usuarioId,
             @RequestBody Recompensa recompensa) {
         Recompensa nuevaRecompensa = recompensaService.agregarRecompensa(usuarioId, recompensa);
         EntityModel<Recompensa> recurso = EntityModel.of(nuevaRecompensa);
@@ -28,6 +29,7 @@ public class RecompensaController {
                 .withSelfRel());
         recurso.add(linkTo(methodOn(RecompensaController.class).listarRecompensasPorUsuario(usuarioId))
                 .withRel("recompensas-del-usuario"));
+        recurso.add(linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(usuarioId)).withRel("usuario"));
         return ResponseEntity.ok(recurso);
     }
 
@@ -37,6 +39,15 @@ public class RecompensaController {
                 .map(recompensa -> {
                     EntityModel<Recompensa> recurso = EntityModel.of(recompensa);
                     recurso.add(linkTo(methodOn(RecompensaController.class).obtenerRecompensaPorId(id)).withSelfRel());
+
+                    if (recompensa.getUsuario() != null) {
+                        recurso.add(linkTo(methodOn(UsuarioController.class)
+                                .obtenerUsuarioPorId(recompensa.getUsuario().getId())).withRel("usuario"));
+                        recurso.add(linkTo(methodOn(RecompensaController.class)
+                                .listarRecompensasPorUsuario(recompensa.getUsuario().getId()))
+                                .withRel("recompensas-del-usuario"));
+                    }
+
                     return ResponseEntity.ok(recurso);
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -52,6 +63,7 @@ public class RecompensaController {
                     return recurso;
                 })
                 .collect(Collectors.toList());
+
         return CollectionModel.of(recompensas,
                 linkTo(methodOn(RecompensaController.class).listarRecompensasPorUsuario(usuarioId)).withSelfRel());
     }

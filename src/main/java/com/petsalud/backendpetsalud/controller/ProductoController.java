@@ -46,8 +46,7 @@ public class ProductoController {
                         @ApiResponse(responseCode = "404", description = "Producto no encontrado", content = @Content)
         })
         @GetMapping("/{id}")
-        public ResponseEntity<EntityModel<Producto>> obtenerProductoPorId(
-                        @Parameter(description = "ID del producto") @PathVariable Long id) {
+        public ResponseEntity<EntityModel<Producto>> obtenerProductoPorId(@PathVariable Long id) {
                 return productoService.obtenerProductoPorId(id)
                                 .map(producto -> {
                                         EntityModel<Producto> recurso = EntityModel.of(producto);

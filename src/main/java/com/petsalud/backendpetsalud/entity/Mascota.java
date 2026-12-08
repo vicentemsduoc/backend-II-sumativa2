@@ -42,6 +42,7 @@ public class Mascota {
 
     @OneToMany(mappedBy = "mascota", cascade = CascadeType.ALL)
     @JsonIgnoreProperties("mascota")
+    @JsonIgnore
     private List<Cita> citas;
 
     @OneToMany(mappedBy = "mascota", cascade = CascadeType.ALL)

@@ -37,6 +37,14 @@ public class VentaController {
                 .map(venta -> {
                     EntityModel<Venta> recurso = EntityModel.of(venta);
                     recurso.add(linkTo(methodOn(VentaController.class).obtenerVentaPorId(id)).withSelfRel());
+
+                    if (venta.getUsuario() != null) {
+                        recurso.add(linkTo(methodOn(UsuarioController.class)
+                                .obtenerUsuarioPorId(venta.getUsuario().getId())).withRel("usuario"));
+                        recurso.add(linkTo(methodOn(VentaController.class)
+                                .listarVentasPorUsuario(venta.getUsuario().getId())).withRel("ventas-del-usuario"));
+                    }
+
                     return ResponseEntity.ok(recurso);
                 })
                 .orElse(ResponseEntity.notFound().build());

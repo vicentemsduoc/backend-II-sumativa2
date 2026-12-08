@@ -20,7 +20,8 @@ public class NotificacionController {
     private NotificacionService notificacionService;
 
     @PostMapping("/usuario/{usuarioId}")
-    public ResponseEntity<EntityModel<Notificacion>> enviarNotificacion(@PathVariable Long usuarioId,
+    public ResponseEntity<EntityModel<Notificacion>> enviarNotificacion(
+            @PathVariable Long usuarioId,
             @RequestBody Notificacion notificacion) {
         Notificacion nuevaNotificacion = notificacionService.enviarNotificacion(usuarioId, notificacion);
         EntityModel<Notificacion> recurso = EntityModel.of(nuevaNotificacion);
@@ -28,6 +29,7 @@ public class NotificacionController {
                 .withSelfRel());
         recurso.add(linkTo(methodOn(NotificacionController.class).listarNotificacionesPorUsuario(usuarioId))
                 .withRel("notificaciones-del-usuario"));
+        recurso.add(linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(usuarioId)).withRel("usuario"));
         return ResponseEntity.ok(recurso);
     }
 
@@ -38,6 +40,15 @@ public class NotificacionController {
                     EntityModel<Notificacion> recurso = EntityModel.of(notificacion);
                     recurso.add(
                             linkTo(methodOn(NotificacionController.class).obtenerNotificacionPorId(id)).withSelfRel());
+
+                    if (notificacion.getUsuario() != null) {
+                        recurso.add(linkTo(methodOn(UsuarioController.class)
+                                .obtenerUsuarioPorId(notificacion.getUsuario().getId())).withRel("usuario"));
+                        recurso.add(linkTo(methodOn(NotificacionController.class)
+                                .listarNotificacionesPorUsuario(notificacion.getUsuario().getId()))
+                                .withRel("notificaciones-del-usuario"));
+                    }
+
                     return ResponseEntity.ok(recurso);
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -49,12 +60,12 @@ public class NotificacionController {
                 .stream()
                 .map(notificacion -> {
                     EntityModel<Notificacion> recurso = EntityModel.of(notificacion);
-                    recurso.add(linkTo(
-                            methodOn(NotificacionController.class).obtenerNotificacionPorId(notificacion.getId()))
-                            .withSelfRel());
+                    recurso.add(linkTo(methodOn(NotificacionController.class)
+                            .obtenerNotificacionPorId(notificacion.getId())).withSelfRel());
                     return recurso;
                 })
                 .collect(Collectors.toList());
+
         return CollectionModel.of(notificaciones,
                 linkTo(methodOn(NotificacionController.class).listarNotificacionesPorUsuario(usuarioId)).withSelfRel());
     }
@@ -65,12 +76,12 @@ public class NotificacionController {
                 .stream()
                 .map(notificacion -> {
                     EntityModel<Notificacion> recurso = EntityModel.of(notificacion);
-                    recurso.add(linkTo(
-                            methodOn(NotificacionController.class).obtenerNotificacionPorId(notificacion.getId()))
-                            .withSelfRel());
+                    recurso.add(linkTo(methodOn(NotificacionController.class)
+                            .obtenerNotificacionPorId(notificacion.getId())).withSelfRel());
                     return recurso;
                 })
                 .collect(Collectors.toList());
+
         return CollectionModel.of(notificaciones,
                 linkTo(methodOn(NotificacionController.class).listarNotificacionesNoLeidas(usuarioId)).withSelfRel());
     }

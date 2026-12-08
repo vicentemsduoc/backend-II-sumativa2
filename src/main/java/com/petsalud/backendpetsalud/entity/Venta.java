@@ -1,6 +1,5 @@
 package com.petsalud.backendpetsalud.entity;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -10,6 +9,8 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Table(name = "ventas")
@@ -30,13 +31,10 @@ public class Venta {
     // Relaciones
     @ManyToOne
     @JoinColumn(name = "usuario_id")
+    @JsonIgnoreProperties({ "ventas", "mascotas", "password" })
     private Usuario usuario;
 
     @ManyToMany
-    @JoinTable(
-            name = "venta_productos",
-            joinColumns = @JoinColumn(name = "venta_id"),
-            inverseJoinColumns = @JoinColumn(name = "producto_id")
-    )
+    @JoinTable(name = "venta_productos", joinColumns = @JoinColumn(name = "venta_id"), inverseJoinColumns = @JoinColumn(name = "producto_id"))
     private List<Producto> productos;
 }

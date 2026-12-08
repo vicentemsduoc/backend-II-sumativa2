@@ -41,6 +41,8 @@ public class MascotaController {
                                 .withSelfRel());
                 recurso.add(linkTo(methodOn(MascotaController.class).listarMascotasPorPropietario(propietarioId))
                                 .withRel("mascotas-del-propietario"));
+                recurso.add(linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(propietarioId))
+                                .withRel("propietario"));
                 return ResponseEntity.ok(recurso);
         }
 
@@ -57,12 +59,17 @@ public class MascotaController {
                                         EntityModel<Mascota> recurso = EntityModel.of(mascota);
                                         recurso.add(linkTo(methodOn(MascotaController.class).obtenerMascotaPorId(id))
                                                         .withSelfRel());
+
                                         if (mascota.getPropietario() != null) {
+                                                recurso.add(linkTo(methodOn(UsuarioController.class)
+                                                                .obtenerUsuarioPorId(mascota.getPropietario().getId()))
+                                                                .withRel("propietario"));
                                                 recurso.add(linkTo(methodOn(MascotaController.class)
                                                                 .listarMascotasPorPropietario(
                                                                                 mascota.getPropietario().getId()))
                                                                 .withRel("mascotas-del-propietario"));
                                         }
+
                                         return ResponseEntity.ok(recurso);
                                 })
                                 .orElse(ResponseEntity.notFound().build());

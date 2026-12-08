@@ -45,6 +45,8 @@ public class CitaController {
                 recurso.add(linkTo(methodOn(CitaController.class).obtenerCitaPorId(nuevaCita.getId())).withSelfRel());
                 recurso.add(linkTo(methodOn(CitaController.class).listarCitasPorMascota(mascotaId))
                                 .withRel("citas-de-la-mascota"));
+                recurso.add(linkTo(methodOn(CitaController.class).listarCitasPorVeterinario(veterinarioId))
+                                .withRel("citas-del-veterinario"));
                 return ResponseEntity.ok(recurso);
         }
 
@@ -61,9 +63,26 @@ public class CitaController {
                                         EntityModel<Cita> recurso = EntityModel.of(cita);
                                         recurso.add(linkTo(methodOn(CitaController.class).obtenerCitaPorId(id))
                                                         .withSelfRel());
-                                        recurso.add(linkTo(methodOn(CitaController.class)
-                                                        .listarCitasPorMascota(cita.getMascota().getId()))
-                                                        .withRel("citas-de-la-mascota"));
+
+                                        if (cita.getMascota() != null) {
+                                                recurso.add(linkTo(methodOn(MascotaController.class)
+                                                                .obtenerMascotaPorId(cita.getMascota().getId()))
+                                                                .withRel("mascota"));
+                                                recurso.add(linkTo(methodOn(CitaController.class)
+                                                                .listarCitasPorMascota(cita.getMascota().getId()))
+                                                                .withRel("citas-de-la-mascota"));
+                                        }
+
+                                        if (cita.getVeterinario() != null) {
+                                                recurso.add(linkTo(methodOn(UsuarioController.class)
+                                                                .obtenerUsuarioPorId(cita.getVeterinario().getId()))
+                                                                .withRel("veterinario"));
+                                                recurso.add(linkTo(methodOn(CitaController.class)
+                                                                .listarCitasPorVeterinario(
+                                                                                cita.getVeterinario().getId()))
+                                                                .withRel("citas-del-veterinario"));
+                                        }
+
                                         return ResponseEntity.ok(recurso);
                                 })
                                 .orElse(ResponseEntity.notFound().build());

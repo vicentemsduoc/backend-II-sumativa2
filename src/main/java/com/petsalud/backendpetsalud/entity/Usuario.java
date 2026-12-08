@@ -43,10 +43,12 @@ public class Usuario {
 
     // Relaciones
     @OneToMany(mappedBy = "propietario", cascade = CascadeType.ALL)
+    @JsonIgnore
     @JsonIgnoreProperties("propietario")
     private List<Mascota> mascotas;
 
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Venta> ventas;
 
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
