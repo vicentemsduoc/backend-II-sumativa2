@@ -1,6 +1,5 @@
 package com.petsalud.backendpetsalud.entity;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Table(name = "citas")
@@ -30,6 +31,7 @@ public class Cita {
     // Relaciones
     @ManyToOne
     @JoinColumn(name = "mascota_id")
+    @JsonIgnoreProperties({ "citas", "expedientes" })
     private Mascota mascota;
 
     @ManyToOne

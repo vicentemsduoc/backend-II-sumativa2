@@ -3,10 +3,15 @@ package com.petsalud.backendpetsalud.controller;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.service.UsuarioService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 
 @RestController
 @RequestMapping("/api/usuarios")
@@ -16,22 +21,32 @@ public class UsuarioController {
     private UsuarioService usuarioService;
 
     @PostMapping("/registro")
-    public ResponseEntity<Usuario> registrarUsuario(@RequestBody Usuario usuario) {
+    public ResponseEntity<EntityModel<Usuario>> registrarUsuario(@RequestBody Usuario usuario) {
         Usuario nuevoUsuario = usuarioService.registrarUsuario(usuario);
-        return ResponseEntity.ok(nuevoUsuario);
+        EntityModel<Usuario> recurso = EntityModel.of(nuevoUsuario);
+        recurso.add(linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(nuevoUsuario.getId())).withSelfRel());
+        recurso.add(linkTo(methodOn(UsuarioController.class).listarUsuarios()).withRel("lista-usuarios"));
+        return ResponseEntity.ok(recurso);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Usuario> obtenerUsuarioPorId(@PathVariable Long id) {
+    public ResponseEntity<EntityModel<Usuario>> obtenerUsuarioPorId(@PathVariable Long id) {
         return usuarioService.obtenerUsuarioPorId(id)
-                .map(ResponseEntity::ok)
+                .map(usuario -> {
+                    EntityModel<Usuario> recurso = EntityModel.of(usuario);
+                    recurso.add(linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(id)).withSelfRel());
+                    recurso.add(linkTo(methodOn(UsuarioController.class).listarUsuarios()).withRel("lista-usuarios"));
+                    return ResponseEntity.ok(recurso);
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Usuario> actualizarUsuario(@PathVariable Long id, @RequestBody Usuario usuario) {
+    public ResponseEntity<EntityModel<Usuario>> actualizarUsuario(@PathVariable Long id, @RequestBody Usuario usuario) {
         Usuario usuarioActualizado = usuarioService.actualizarUsuario(id, usuario);
-        return ResponseEntity.ok(usuarioActualizado);
+        EntityModel<Usuario> recurso = EntityModel.of(usuarioActualizado);
+        recurso.add(linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(id)).withSelfRel());
+        return ResponseEntity.ok(recurso);
     }
 
     @DeleteMapping("/{id}")
@@ -41,8 +56,16 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Usuario>> listarUsuarios() {
-        List<Usuario> usuarios = usuarioService.listarUsuarios();
-        return ResponseEntity.ok(usuarios);
+    public CollectionModel<EntityModel<Usuario>> listarUsuarios() {
+        List<EntityModel<Usuario>> usuarios = usuarioService.listarUsuarios().stream()
+                .map(usuario -> {
+                    EntityModel<Usuario> recurso = EntityModel.of(usuario);
+                    recurso.add(linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(usuario.getId()))
+                            .withSelfRel());
+                    return recurso;
+                })
+                .collect(Collectors.toList());
+
+        return CollectionModel.of(usuarios, linkTo(methodOn(UsuarioController.class).listarUsuarios()).withSelfRel());
     }
 }
